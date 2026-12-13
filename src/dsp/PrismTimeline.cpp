@@ -21,6 +21,8 @@ SpectrumFrame mix(const SpectrumFrame& a, const SpectrumFrame& b, float t) {
 #undef MIX
     for (std::size_t i=0; i<out.spectrumDb.size(); ++i)
         out.spectrumDb[i] = interpolate(a.spectrumDb[i], b.spectrumDb[i], t);
+    for (std::size_t i=0; i<out.calibratedSpectrumDb.size(); ++i)
+        out.calibratedSpectrumDb[i] = interpolate(a.calibratedSpectrumDb[i], b.calibratedSpectrumDb[i], t);
     for (std::size_t i=0; i<out.chroma.size(); ++i)
         out.chroma[i] = interpolate(a.chroma[i], b.chroma[i], t);
 #define SOM(name) out.somatic.name = interpolate(a.somatic.name, b.somatic.name, t)

@@ -90,6 +90,7 @@ void PrismDsp::reset() {
     pressureHistory_.fill(0); turbulenceHistory_.fill(0);
     write_ = buffered_ = historyWrite_ = historyCount_ = 0;
     previousBass_ = previousLowCore_ = bassSustain_ = 0;
+    calibratedAnalyzer_.reset();
     output_ = SpectrumFrame{};
     output_.sampleRate = rate_;
     output_.spectrumDb.fill(kMinDb);
@@ -127,6 +128,16 @@ const SpectrumFrame& PrismDsp::analyze() {
     }
     fft(spectrum);
     auto& o = output_;
+    // Share the existing unnormalized Hann-window FFT; do not run a second FFT.
+    std::array<float, kFftSize / 2 + 1> magnitudes{};
+    for (std::size_t k = 0; k < magnitudes.size(); ++k) magnitudes[k] = std::abs(spectrum[k]);
+    calibratedAnalyzer_.processMagnitudes(magnitudes.data(), static_cast<int>(magnitudes.size()),
+        static_cast<int>(kFftSize), rate_);
+    for (std::size_t b = 0; b < kSpectrumBands; ++b) {
+        // Unsupported frequency bands above Nyquist must not mirror the last FFT bin.
+        o.calibratedSpectrumDb[b] = ::prism::analysis::LabBands::centreFrequency(static_cast<int>(b)) > rate_ * 0.5f
+            ? ::prism::analysis::LabBands::floorDb : calibratedAnalyzer_.frame()[b].db;
+    }
     const float invN = 1.0f / static_cast<float>(kFftSize);
     o.rms = std::sqrt(sumSq * invN);
     o.peak = peak;

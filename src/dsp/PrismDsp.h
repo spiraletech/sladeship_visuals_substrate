@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dsp/scalpel/PrismLabAnalyzer.h"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -31,6 +32,10 @@ struct SpectrumFrame {
     SomaticState somatic;
     std::array<float, kSpectrumBands> spectrumDb{};
     std::array<float, 12> chroma{};
+    // R01 additive calibrated telemetry; legacy spectrum retains its original scale.
+    std::array<float, kSpectrumBands> calibratedSpectrumDb = [] {
+        std::array<float, kSpectrumBands> a{}; a.fill(-144.0f); return a;
+    }();
 };
 
 // Portable, read-only signal analysis. Does not capture, process, or modify playback audio.
@@ -52,6 +57,7 @@ private:
     std::array<float, 100> pressureHistory_{}, turbulenceHistory_{};
     std::size_t historyWrite_ = 0, historyCount_ = 0;
     float previousBass_ = 0, previousLowCore_ = 0, bassSustain_ = 0;
+    ::prism::analysis::LabBands calibratedAnalyzer_;
     SpectrumFrame output_{};
 };
 
