@@ -1,12 +1,13 @@
 name: SLADESHIP PRISM DSP regression
 on:
   push:
-    branches: ["integration/prism-lab-dsp-core", "feature/ps2-producer-dsp-studio"]
+    branches: ["integration/prism-lab-dsp-core", "feature/ps2-producer-dsp-studio", "integration/scalpel-core-r01"]
   pull_request:
     paths:
       - "src/dsp/**"
       - "src/windows/**"
       - "tests/prism_dsp_tests.cpp"
+      - "tests/scalpel_*_tests.cpp"
       - "tests/prism_timeline_tests.cpp"
       - "tests/studio_shader_tests.cpp"
       - "CMakeLists.txt"
